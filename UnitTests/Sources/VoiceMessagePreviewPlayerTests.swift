@@ -7,7 +7,7 @@
 
 import AVFoundation
 import Combine
-@testable import AetherXWatch
+@testable import DeterminantWatch
 import Testing
 
 struct VoiceMessagePreviewPlayerTests {

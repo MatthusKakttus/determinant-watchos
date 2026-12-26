@@ -1,9 +1,9 @@
 sources:
   include:
-    - ../../AetherXWatch/Sources
+    - ../../DeterminantWatch/Sources
   exclude:
-    - ../../AetherXWatch/Sources/Mocks
+    - ../../DeterminantWatch/Sources/Mocks
 templates:
   - AutoMockable.stencil
 output:
-  ../../AetherXWatch/Sources/Mocks/Generated/GeneratedMocks.swift
+  ../../DeterminantWatch/Sources/Mocks/Generated/GeneratedMocks.swift

@@ -1,16 +1,16 @@
-# Aether X watchOS
+# Determinant watchOS
 
 <p align="center">
-  <img src="AetherXWatch/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png" alt="Aether X app icon" width="160">
+  <img src="Watch%20App%20Icon/Asset%20catalog/AppIcon.appiconset/AppIcon-watchOS-1024.png" alt="Determinant app icon" width="160">
 </p>
 
 A standalone Apple Watch client for [Matrix](https://matrix.org), built on the same [matrix-rust-sdk](https://github.com/matrix-org/matrix-rust-sdk) as [Element X iOS](https://github.com/element-hq/element-x-ios). It signs in, syncs, sends and receives on its own. Your iPhone doesn't need to be nearby.
 
 **Status:** an early personal project (v0.4.0), sideloaded onto the author's Apple Watch. It isn't affiliated with or supported by Element.
 
-**The name:** the aether was the classical fifth element, the medium that was thought to carry light and signals everywhere, owned by no one. That suits Matrix, where messages travel from your server to other people's servers with no centre in between. It was called Element X watchOS until v0.3.0, and was renamed so it isn't mistaken for an official Element app.
+**The name:** Determinant is a fork of [Aether X watchOS](https://github.com/calini/aether-x-watchos) by Calin Ilie, which was itself called Element X watchOS until v0.3.0.
 
-**The colour:** Aether teal, `#33d8dd`. It replaces Element's green as the accent; green is kept only where it means success.
+**The colour:** Determinant blue, `#2a7cf4`. It replaces Element's green as the accent; green is kept only where it means success.
 
 ## How we got here
 
@@ -20,7 +20,7 @@ This isn't a from-scratch client. It is a new watchOS app that borrows as much o
 
 - **The same Rust core:** matrix-rust-sdk through its Swift bindings (`matrix-sdk-ffi`). It covers end-to-end encryption, sliding sync, the timeline, the send queue, media, QR login and live location.
 - **The same app architecture:** MVVM-C screens (view, view model, coordinator), flow coordinators, `StateStoreViewModelV2`, Sourcery-generated mocks and Swift Testing.
-- **The same design language:** Compound colour and icon tokens, with Aether's teal as the accent.
+- **The same design language:** Compound colour and icon tokens, with Determinant's blue as the accent.
 - **Ported code:** services and helpers copied from element-x-ios and adapted, with each one and its changes listed in [SHARED_FROM_IOS.md](SHARED_FROM_IOS.md). The screens are rebuilt for the watch: small, glanceable, Liquid Glass buttons, and Digital Crown support.
 
 ### What we swapped out, and why
@@ -33,7 +33,7 @@ A watch has different rules from a phone, so a few pieces had to be replaced:
 | Prebuilt `MatrixRustSDK` package | The SDK fork [calini/matrix-rust-sdk](https://github.com/calini/matrix-rust-sdk), built locally for watchOS | The transport lives in the fork until it can go upstream (see below). |
 | MapLibre maps | MapKit (`MKMapSnapshotter` previews, SwiftUI `Map`) | Built into watchOS, no extra dependency. |
 | SwiftOGG + prebuilt libopus/libogg for voice messages | Apple's own Opus codec (`AVAudioConverter`) + a small Swift Ogg writer and reader | The prebuilt libraries exist only for iOS and macOS. The watch has an Opus codec, so only the Ogg file format was missing. Messages stay Ogg Opus, which Element X plays. |
-| compound-ios (UIKit components, light and dark palettes) | Compound design tokens only, with the dark values as defaults | watchOS asset catalogs ignore the dark appearance, so the light colours showed up instead. [`Tools/make-compound-colors-dark.py`](Tools/make-compound-colors-dark.py) fixes that. The accent is Aether's teal (#33D8DD) instead of Element's green, via [`Tools/make-compound-accent-aether.py`](Tools/make-compound-accent-aether.py). |
+| compound-ios (UIKit components, light and dark palettes) | Compound design tokens only, with the dark values as defaults | watchOS asset catalogs ignore the dark appearance, so the light colours showed up instead. [`Tools/make-compound-colors-dark.py`](Tools/make-compound-colors-dark.py) fixes that. The accent is Determinant's blue (#2A7CF4) instead of Element's green, via [`Tools/make-compound-accent-determinant.py`](Tools/make-compound-accent-determinant.py). |
 | Sentry crash reporting | Compiled in but never started (or left out on the arm64_32 build) | It would open its own connections. |
 
 ### The SDK fork, and a side-step for older watches
@@ -108,7 +108,7 @@ Syncing some state with the iPhone app, such as notification settings.
    - The full build covers the simulator and devices, and takes about 12 minutes.
    - `--dev` builds for the simulator only.
    - `--arm64-only` skips `arm64_32`. This is automatic on `watchos-http-transport`.
-3. Generate the project with `xcodegen`, then open `AetherXWatch.xcodeproj`.
+3. Generate the project with `xcodegen`, then open `DeterminantWatch.xcodeproj`.
 4. For a real watch, copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig` and set your Team ID. [TESTING.md](TESTING.md) explains how to find it. Run a Debug build with Sleep Focus off.
 
 ## More

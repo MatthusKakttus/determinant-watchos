@@ -6,7 +6,7 @@
 //
 
 import AVFoundation
-@testable import AetherXWatch
+@testable import DeterminantWatch
 import Testing
 
 struct AudioSessionProxyTests {

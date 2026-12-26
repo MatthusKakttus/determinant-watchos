@@ -1,5 +1,5 @@
 import CompoundDesignTokens
-@testable import AetherXWatch
+@testable import DeterminantWatch
 import MatrixRustSDK
 import SwiftUI
 import Testing

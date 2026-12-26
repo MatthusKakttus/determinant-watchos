@@ -1,0 +1,130 @@
+{
+  "fill-specializations": [
+    {
+      "value": {
+        "linear-gradient": [
+          "srgb:0.17255,0.54902,1.00000,1.00000",
+          "srgb:0.10588,0.12157,0.47843,1.00000"
+        ],
+        "orientation": {
+          "start": {
+            "x": 0.29,
+            "y": 0
+          },
+          "stop": {
+            "x": 0.71,
+            "y": 1
+          }
+        }
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "linear-gradient": [
+          "srgb:0.13333,0.20784,0.49804,1.00000",
+          "srgb:0.04314,0.06275,0.18824,1.00000"
+        ],
+        "orientation": {
+          "start": {
+            "x": 0.29,
+            "y": 0
+          },
+          "stop": {
+            "x": 0.71,
+            "y": 1
+          }
+        }
+      }
+    }
+  ],
+  "groups": [
+    {
+      "layers": [
+        {
+          "glass": true,
+          "image-name": "Line white.svg",
+          "name": "Line white"
+        },
+        {
+          "glass": true,
+          "image-name": "Line yellow.svg",
+          "name": "Line yellow"
+        }
+      ],
+      "name": "Message lines",
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    },
+    {
+      "layers": [
+        {
+          "glass": true,
+          "image-name": "Bracket bubble.svg",
+          "name": "Bracket bubble"
+        },
+        {
+          "glass": true,
+          "image-name": "Wristband.svg",
+          "name": "Wristband"
+        }
+      ],
+      "lighting": "individual",
+      "name": "Watch",
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    },
+    {
+      "layers": [
+        {
+          "glass": false,
+          "hidden-specializations": [
+            {
+              "value": false
+            },
+            {
+              "appearance": "dark",
+              "value": true
+            },
+            {
+              "appearance": "tinted",
+              "value": true
+            }
+          ],
+          "image-name": "Background.png",
+          "name": "Background"
+        }
+      ],
+      "name": "Background",
+      "shadow": {
+        "kind": "none",
+        "opacity": 0.5
+      },
+      "specular": false,
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    }
+  ],
+  "supported-platforms": {
+    "circles": [
+      "watchOS"
+    ],
+    "squares": "shared"
+  }
+}

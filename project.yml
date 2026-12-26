@@ -1,6 +1,6 @@
-name: AetherXWatch
+name: DeterminantWatch
 options:
-  bundleIdPrefix: io.ilie
+  bundleIdPrefix: com.matthusk
   deploymentTarget:
     watchOS: "11.0"
   createIntermediateGroups: true
@@ -27,25 +27,26 @@ packages:
     url: https://github.com/fwcd/swift-qrcode-generator
     exactVersion: 2.0.2
 targets:
-  AetherXWatch:
+  DeterminantWatch:
     type: application
     platform: watchOS
     sources:
-      - AetherXWatch/Sources
-      - AetherXWatch/Resources
+      - DeterminantWatch/Sources
+      - DeterminantWatch/Resources
+      - DeterminantWatch/AppIcon.icon
     dependencies:
       - package: MatrixRustSDK
       - package: CompoundDesignTokens
       - package: QRCodeGenerator
     entitlements:
-      path: AetherXWatch/SupportingFiles/AetherXWatch.entitlements
+      path: DeterminantWatch/SupportingFiles/DeterminantWatch.entitlements
       properties:
         keychain-access-groups:
-          - $(AppIdentifierPrefix)io.ilie.aetherx.watch
+          - $(AppIdentifierPrefix)com.matthusk.determinant.watch
     info:
-      path: AetherXWatch/SupportingFiles/Info.plist
+      path: DeterminantWatch/SupportingFiles/Info.plist
       properties:
-        CFBundleDisplayName: Aether X
+        CFBundleDisplayName: Determinant
         CFBundleShortVersionString: "0.4.0"
         CFBundleVersion: "1"
         WKApplication: true
@@ -56,8 +57,9 @@ targets:
         UIBackgroundModes: [location]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.ilie.aetherx.watch
+        PRODUCT_BUNDLE_IDENTIFIER: com.matthusk.determinant.watch
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         OTHER_LDFLAGS: ["-ObjC"]
         # XcodeGen sets no runpath for watch-only apps, so embedded package frameworks fail to load on device.
         LD_RUNPATH_SEARCH_PATHS: ["$(inherited)", "@executable_path/Frameworks"]
@@ -77,20 +79,20 @@ targets:
     sources:
       - UnitTests/Sources
     dependencies:
-      - target: AetherXWatch
+      - target: DeterminantWatch
       - package: MatrixRustSDK
       - package: CompoundDesignTokens
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.ilie.aetherx.watch.unittests
-        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/AetherXWatch.app/AetherXWatch"
+        PRODUCT_BUNDLE_IDENTIFIER: com.matthusk.determinant.watch.unittests
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/DeterminantWatch.app/DeterminantWatch"
         BUNDLE_LOADER: "$(TEST_HOST)"
         GENERATE_INFOPLIST_FILE: YES
 schemes:
-  AetherXWatch:
+  DeterminantWatch:
     build:
       targets:
-        AetherXWatch: all
+        DeterminantWatch: all
         UnitTests: [test]
     test:
       targets: [UnitTests]

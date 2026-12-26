@@ -6,7 +6,7 @@
 //
 
 import Combine
-@testable import AetherXWatch
+@testable import DeterminantWatch
 import Foundation
 import Testing
 
