@@ -71,7 +71,7 @@ Syncing some state with the iPhone app, such as notification settings.
    - The full build covers the simulator and devices, and takes about 12 minutes.
    - `--dev` builds for the simulator only.
    - `--arm64-only` skips `arm64_32`. This is automatic on `watchos-http-transport`.
-3. Generate the project with `xcodegen`, then open `DeterminantWatch.xcodeproj`.
+3. Generate the project with `xcodegen`, then open `AetherXWatch.xcodeproj`.
 4. For a real watch, copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig` and set your Team ID. [TESTING.md](TESTING.md) explains how to find it. Run a Debug build with Sleep Focus off.
 
 ## More

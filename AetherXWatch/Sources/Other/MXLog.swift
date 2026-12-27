@@ -9,7 +9,7 @@ import OSLog
 
 /// App-wide logging. Never pass secrets, tokens or message content.
 nonisolated enum MXLog {
-    private static let logger = Logger(subsystem: "com.matthusk.determinant.watch", category: "app")
+    private static let logger = Logger(subsystem: WatchAppSettings.bundleIdentifier, category: "app")
 
     static func verbose(_ message: @autoclosure () -> String, file: String = #fileID, line: Int = #line) {
         let text = message()

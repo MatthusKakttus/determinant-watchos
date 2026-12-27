@@ -5,7 +5,7 @@
 // Please see LICENSE files in the repository root for full details.
 //
 
-@testable import DeterminantWatch
+@testable import AetherXWatch
 import SwiftUI
 import Testing
 

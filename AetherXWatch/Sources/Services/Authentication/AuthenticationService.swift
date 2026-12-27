@@ -68,8 +68,6 @@ private struct PendingLogin {
 }
 
 final class AuthenticationService: AuthenticationServiceProtocol, QRLoginServiceProtocol {
-    private static let deviceName = "Determinant Watch"
-
     private let clientFactory: ClientFactoryProtocol
     private let sessionStore: SessionStoreProtocol
     private var pendingLogin: PendingLogin?
@@ -120,7 +118,7 @@ final class AuthenticationService: AuthenticationServiceProtocol, QRLoginService
         let myGeneration = generation
 
         do {
-            try await pending.client.login(username: username, password: password, initialDeviceName: Self.deviceName, deviceId: nil)
+            try await pending.client.login(username: username, password: password, initialDeviceName: WatchAppSettings.deviceName, deviceId: nil)
         } catch {
             MXLog.error("Password login failed: \(error)")
             return .failure(AuthenticationError(loginError: error))

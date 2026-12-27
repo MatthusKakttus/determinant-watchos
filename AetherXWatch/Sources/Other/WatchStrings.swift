@@ -8,7 +8,7 @@
 /// English UI strings for the watch app (no localisation yet).
 /// Nonisolated so callers off the main actor (e.g. `QRLoginError`, an `Error` type) can read them too.
 nonisolated enum WatchStrings {
-    static let appName = "Determinant"
+    static let appName = WatchAppSettings.appName
     static let tryAgain = "Try again"
     static let cancel = "Cancel"
     static let you = "You"
@@ -87,7 +87,7 @@ nonisolated enum WatchStrings {
     static let offline = "Offline"
     static let connecting = "Connecting…"
     static let signOut = "Sign out"
-    static let signOutConfirmation = "Sign out of Determinant on this watch?"
+    static let signOutConfirmation = "Sign out of \(appName) on this watch?"
     static let verified = "Verified session"
     static let unverified = "Unverified session"
     static let verificationUnknown = "Checking verification…"

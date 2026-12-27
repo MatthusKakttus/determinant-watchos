@@ -7,7 +7,7 @@
 
 import AVFoundation
 import Combine
-@testable import DeterminantWatch
+@testable import AetherXWatch
 import MatrixRustSDK
 import Testing
 

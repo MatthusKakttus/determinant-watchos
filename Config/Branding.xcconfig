@@ -1,0 +1,8 @@
+// Determinant's identity. This file exists only in this fork: never include it in a pull request to Aether X.
+// Machine-specific settings (signing team) go in Local.xcconfig, which is git-ignored and overrides this file.
+APP_DISPLAY_NAME = Determinant
+// The keychain item is named after the bundle ID, so changing it signs the watch out.
+APP_BUNDLE_ID = com.matthusk.determinant.watch
+// TODO: Replace the example.com placeholder with a site we control. Sign-in sends its /logo.png, /terms, /privacy and /oauth pages to the server.
+// "//" starts a comment in xcconfig files, hence the empty $().
+APP_WEBSITE_URL = https:/$()/example.com/determinant-watch

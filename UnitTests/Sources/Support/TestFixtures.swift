@@ -6,7 +6,7 @@
 //
 
 import Combine
-@testable import DeterminantWatch
+@testable import AetherXWatch
 import Foundation
 import MatrixRustSDK
 
@@ -108,8 +108,8 @@ extension LiveLocationSummary {
     }
 }
 
-extension DeterminantWatch.TimelineItem {
-    static func event(_ id: String, body: String, isOwn: Bool = false) -> DeterminantWatch.TimelineItem {
-        DeterminantWatch.TimelineItem(id: id, kind: .event(.fixture(eventID: "$\(id)", body: body, isOwn: isOwn)))
+extension AetherXWatch.TimelineItem {
+    static func event(_ id: String, body: String, isOwn: Bool = false) -> AetherXWatch.TimelineItem {
+        AetherXWatch.TimelineItem(id: id, kind: .event(.fixture(eventID: "$\(id)", body: body, isOwn: isOwn)))
     }
 }

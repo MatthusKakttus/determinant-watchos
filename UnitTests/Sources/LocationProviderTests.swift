@@ -6,7 +6,7 @@
 //
 
 import CoreLocation
-@testable import DeterminantWatch
+@testable import AetherXWatch
 import Testing
 
 struct LocationProviderTests {

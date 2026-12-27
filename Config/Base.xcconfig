@@ -2,4 +2,6 @@
 CODE_SIGN_IDENTITY[sdk=watchsimulator*] = -
 // Written by Tools/build-sdk.sh to match the SDK build (Sentry bindings, device archs). Includes are relative to this file.
 #include? "../Packages/MatrixRustSDK/SDKBuild.xcconfig"
+// The app's name, bundle ID and website.
+#include "Branding.xcconfig"
 #include? "Local.xcconfig"

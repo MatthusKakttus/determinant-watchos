@@ -27,7 +27,7 @@ nonisolated final class KeychainStore: KeychainStoreProtocol {
          kSecAttrAccount as String: Self.account]
     }
 
-    init(service: String = "com.matthusk.determinant.watch.sessions") {
+    init(service: String = WatchAppSettings.keychainService) {
         self.service = service
     }
 

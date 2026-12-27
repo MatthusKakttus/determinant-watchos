@@ -6,7 +6,7 @@
 
 """Recolours Compound's accent tokens from Element green to Determinant's blue (#2A7CF4).
 
-Adds a "determinant" scale next to Compound's green one, in OKLCH with the Determinant hue: the darker steps keep
+Adds an "aether" scale next to Compound's green one, in OKLCH with the Aether hue: the darker steps keep
 green's lightness, and green900 and above are shifted to sit around the base colour. Chroma keeps green's
 ratio to green900. The accent tokens then point at the new scale.
 Success tokens stay green, since there green means "it worked".
@@ -21,10 +21,10 @@ from pathlib import Path
 PACKAGE = Path(__file__).resolve().parent.parent / "Packages/CompoundDesignTokens/Sources/CompoundDesignTokens"
 COLORS = PACKAGE / "Colors.xcassets"
 BASE = "#2A7CF4"
-# Green step -> Determinant step. green900 maps onto BASE itself.
-STEPS = {"green200": "determinant200", "alphaGreen300": "alphaDeterminant300", "green400": "determinant400",
-         "green700": "determinant700", "green800": "determinant800", "green900": "determinant900",
-         "green1000": "determinant1000", "green1100": "determinant1100"}
+# Green step -> Aether step. green900 maps onto BASE itself.
+STEPS = {"green200": "aether200", "alphaGreen300": "alphaAether300", "green400": "aether400",
+         "green700": "aether700", "green800": "aether800", "green900": "aether900",
+         "green1000": "aether1000", "green1100": "aether1100"}
 # The steps drawn around the base colour. Darker steps are subtle backgrounds and keep green's lightness.
 BRIGHT_STEPS = {"green900", "green1000", "green1100"}
 # Keeps the brightest steps a visible tint rather than white.
@@ -93,7 +93,7 @@ def make_scale():
     anchor = {appearance_key(e): rgb_to_oklch(components(e)[0]) for e in load("green900")["colors"]}
     default_l, default_c, _ = anchor[()]
 
-    for green, determinant in STEPS.items():
+    for green, aether in STEPS.items():
         contents = load(green)
         for entry in contents["colors"]:
             rgb, alpha = components(entry)
@@ -104,11 +104,11 @@ def make_scale():
             new = in_gamut(lightness, base_c * chroma / default_c, base_h)
             entry["color"]["components"] = {"alpha": alpha, "red": f"{new[0]:.4f}",
                                             "green": f"{new[1]:.4f}", "blue": f"{new[2]:.4f}"}
-        if determinant == "determinant900":
+        if aether == "aether900":
             # The default entry is exactly the base colour, not a round trip of it.
             contents["colors"][0]["color"]["components"].update(
                 {k: f"{v:.4f}" for k, v in zip(("red", "green", "blue"), base)})
-        directory = COLORS / f"{determinant}.colorset"
+        directory = COLORS / f"{aether}.colorset"
         directory.mkdir(exist_ok=True)
         (directory / "Contents.json").write_text(json.dumps(contents, indent=2) + "\n")
 
@@ -116,8 +116,8 @@ def make_scale():
 def add_core_tokens():
     path = PACKAGE / "CompoundCoreColorTokens.swift"
     source = path.read_text()
-    for green, determinant in STEPS.items():
-        line = f'    public static let {determinant} = Color("{determinant}", bundle: Bundle.module)\n'
+    for green, aether in STEPS.items():
+        line = f'    public static let {aether} = Color("{aether}", bundle: Bundle.module)\n'
         if line not in source:
             anchor = f'    public static let {green} = Color("{green}", bundle: Bundle.module)\n'
             source = source.replace(anchor, anchor + line)
