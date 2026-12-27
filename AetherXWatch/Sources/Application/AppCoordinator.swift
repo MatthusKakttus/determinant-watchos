@@ -162,6 +162,7 @@ import SwiftUI
 
         // Cached chats show straight away, without waiting for sync (i.e. an `.active` scene phase).
         Task { await clientProxy.roomSummaryProvider.start() }
+        Task { await clientProxy.spaceSummaryProvider.start() }
         scheduleSyncTransition(shouldRun: shouldSync)
     }
 

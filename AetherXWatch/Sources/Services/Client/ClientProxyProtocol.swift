@@ -71,6 +71,7 @@ protocol ClientProxyProtocol: AnyObject, Sendable {
     var verificationStatePublisher: AnyPublisher<SessionVerification, Never> { get }
     var actionsPublisher: AnyPublisher<ClientProxyAction, Never> { get }
     var roomSummaryProvider: RoomSummaryProviderProtocol { get }
+    var spaceSummaryProvider: SpaceSummaryProviderProtocol { get }
     /// Our own live shares across rooms, from `Client.subscribeToOwnBeaconInfoUpdates`.
     var ownBeaconInfoPublisher: AnyPublisher<OwnBeaconInfo, Never> { get }
 

@@ -14,14 +14,21 @@ enum UserSessionRoute: Hashable {
     case settings
 }
 
+/// The pages at the root of the flow, from left to right.
+enum UserSessionPage {
+    case spaces
+    case chats
+}
+
 enum UserSessionFlowCoordinatorAction {
     case signOut
 }
 
-/// The signed-in flow: Chats → Chat, and Settings, in one NavigationStack.
+/// The signed-in flow: Spaces and Chats side by side, then Chat and Settings, in one NavigationStack.
 final class UserSessionFlowCoordinator: CoordinatorProtocol {
     @Observable final class Navigation {
         var path: [UserSessionRoute] = []
+        var page = UserSessionPage.chats
         var verification: SessionVerificationScreenCoordinator?
     }
 
@@ -29,6 +36,7 @@ final class UserSessionFlowCoordinator: CoordinatorProtocol {
     private let locationServices: LocationServices
     private let voiceMessageServices: VoiceMessageServices
     private let showsVerificationOnStart: Bool
+    private let spacesCoordinator: SpacesScreenCoordinator
     private let chatsCoordinator: ChatsScreenCoordinator
     private let navigation = Navigation()
     /// One per session, so its cache outlives each chat.
@@ -46,6 +54,17 @@ final class UserSessionFlowCoordinator: CoordinatorProtocol {
     }
 
     /// Test hook.
+    var page: UserSessionPage {
+        get { navigation.page }
+        set { navigation.page = newValue }
+    }
+
+    /// Test hook.
+    var spacesScreen: SpacesScreenViewModel.Context {
+        spacesCoordinator.context
+    }
+
+    /// Test hook.
     var isPresentingVerification: Bool {
         navigation.verification != nil
     }
@@ -55,15 +74,26 @@ final class UserSessionFlowCoordinator: CoordinatorProtocol {
         navigation.verification?.context
     }
 
-    init(clientProxy: ClientProxyProtocol, locationServices: LocationServices, voiceMessageServices: VoiceMessageServices, showsVerificationOnStart: Bool = false) {
+    init(clientProxy: ClientProxyProtocol, locationServices: LocationServices, voiceMessageServices: VoiceMessageServices, showsVerificationOnStart: Bool = false,
+         defaults: UserDefaults = .standard) {
         self.clientProxy = clientProxy
         self.locationServices = locationServices
         self.voiceMessageServices = voiceMessageServices
         self.showsVerificationOnStart = showsVerificationOnStart
-        chatsCoordinator = ChatsScreenCoordinator(clientProxy: clientProxy)
+        let spaceSelection = SpaceSelection(userID: clientProxy.userID, defaults: defaults)
+        spacesCoordinator = SpacesScreenCoordinator(clientProxy: clientProxy, spaceSelection: spaceSelection)
+        chatsCoordinator = ChatsScreenCoordinator(clientProxy: clientProxy, spaceSelection: spaceSelection)
     }
 
     func start() {
+        spacesCoordinator.actionsPublisher
+            .sink { [weak self] action in
+                switch action {
+                case .spaceSelected: withAnimation { self?.navigation.page = .chats }
+                }
+            }
+            .store(in: &cancellables)
+
         chatsCoordinator.actionsPublisher
             .sink { [weak self] action in
                 switch action {
@@ -89,7 +119,8 @@ final class UserSessionFlowCoordinator: CoordinatorProtocol {
     func toPresentable() -> AnyView {
         let clientProxy = clientProxy
         return AnyView(UserSessionFlowView(navigation: navigation,
-                                            root: chatsCoordinator.toPresentable(),
+                                            spaces: spacesCoordinator.toPresentable(),
+                                            chats: chatsCoordinator.toPresentable(),
                                             destination: { [weak self] route in self?.destination(for: route) ?? AnyView(EmptyView()) },
                                             onPathChange: { [weak self] in self?.pruneChildCoordinators() },
                                             onVerificationDismissed: { [weak self] in self?.dismissVerification() })
@@ -163,7 +194,8 @@ final class UserSessionFlowCoordinator: CoordinatorProtocol {
 
 private struct UserSessionFlowView: View {
     @Bindable var navigation: UserSessionFlowCoordinator.Navigation
-    let root: AnyView
+    let spaces: AnyView
+    let chats: AnyView
     let destination: (UserSessionRoute) -> AnyView
     let onPathChange: () -> Void
     let onVerificationDismissed: () -> Void
@@ -176,7 +208,13 @@ private struct UserSessionFlowView: View {
 
     var body: some View {
         NavigationStack(path: $navigation.path) {
-            root.navigationDestination(for: UserSessionRoute.self) { route in destination(route) }
+            // Inside the stack, so an open chat covers both pages and a swipe there only goes back.
+            TabView(selection: $navigation.page) {
+                spaces.tag(UserSessionPage.spaces)
+                chats.tag(UserSessionPage.chats)
+            }
+            .tabViewStyle(.page)
+            .navigationDestination(for: UserSessionRoute.self) { route in destination(route) }
         }
         .onChange(of: navigation.path) { _, _ in onPathChange() }
         .sheet(isPresented: isPresentingVerification) {

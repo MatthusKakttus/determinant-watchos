@@ -13,6 +13,9 @@ extension ClientProxyMock {
         let provider = RoomSummaryProviderMock()
         provider.roomsPublisher = Just([]).eraseToAnyPublisher()
         mock.roomSummaryProvider = provider
+        let spaceProvider = SpaceSummaryProviderMock()
+        spaceProvider.spacesPublisher = Empty(completeImmediately: false).eraseToAnyPublisher()
+        mock.spaceSummaryProvider = spaceProvider
         mock.syncStatePublisher = Just(.running).eraseToAnyPublisher()
         mock.verificationStatePublisher = Just(.verified).eraseToAnyPublisher()
         mock.actionsPublisher = Empty().eraseToAnyPublisher()

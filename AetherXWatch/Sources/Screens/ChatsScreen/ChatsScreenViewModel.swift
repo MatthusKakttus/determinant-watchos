@@ -17,14 +17,16 @@ final class ChatsScreenViewModel: ChatsScreenViewModelType, ChatsScreenViewModel
         actionsSubject.eraseToAnyPublisher()
     }
 
-    init(clientProxy: ClientProxyProtocol) {
+    init(clientProxy: ClientProxyProtocol, spaceSelection: SpaceSelection) {
         super.init(initialViewState: ChatsScreenViewState())
 
-        clientProxy.roomSummaryProvider.roomsPublisher
+        // Filtered here as the provider's other users need every room.
+        Publishers.CombineLatest3(clientProxy.roomSummaryProvider.roomsPublisher,
+                                  clientProxy.spaceSummaryProvider.spacesPublisher.map(Optional.some).prepend(nil),
+                                  spaceSelection.spaceIDPublisher)
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] rooms in
-                self?.state.rooms = rooms
-                self?.state.isLoading = false
+            .sink { [weak self] rooms, spaces, selectedSpaceID in
+                self?.update(rooms: rooms, spaces: spaces, selectedSpaceID: selectedSpaceID)
             }
             .store(in: &cancellables)
 
@@ -42,5 +44,16 @@ final class ChatsScreenViewModel: ChatsScreenViewModelType, ChatsScreenViewModel
         case .openSettings:
             actionsSubject.send(.openSettings)
         }
+    }
+
+    /// Shows every chat when the selected space is unknown, e.g. after leaving it on another device.
+    private func update(rooms: [RoomSummary], spaces: [SpaceSummary]?, selectedSpaceID: String?) {
+        // Keeps loading rather than flashing every chat before the selected space is known.
+        guard selectedSpaceID == nil || spaces != nil else { return }
+
+        let space = spaces?.first { $0.id == selectedSpaceID }
+        state.space = space
+        state.rooms = if let space { rooms.filter { space.roomIDs.contains($0.id) } } else { rooms }
+        state.isLoading = false
     }
 }

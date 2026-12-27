@@ -38,6 +38,7 @@ final class ClientProxy: ClientProxyProtocol {
     let userID: String
     let deviceID: String?
     let roomSummaryProvider: RoomSummaryProviderProtocol
+    let spaceSummaryProvider: SpaceSummaryProviderProtocol
 
     var homeserver: String { client.homeserver() }
     var syncStatePublisher: AnyPublisher<SyncState, Never> { syncStateSubject.removeDuplicates().eraseToAnyPublisher() }
@@ -51,6 +52,7 @@ final class ClientProxy: ClientProxyProtocol {
         userID = try client.userId()
         deviceID = try? client.deviceId()
         roomSummaryProvider = RoomSummaryProvider(roomListService: syncService.roomListService())
+        spaceSummaryProvider = SpaceSummaryProvider(client: client)
 
         syncStateHandle = syncService.state(listener: SDKListener<SyncServiceState>.onMainActor { [weak self] state in
             MXLog.info("Sync state: \(state)")

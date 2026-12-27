@@ -55,6 +55,11 @@ The old `watch` Cargo profile has moved out of the SDK. The `aws-lc-sys` build w
 
 ## App follow-ups
 
+### Spaces
+
+- [ ] Only the 200 most recent chats are loaded, so older ones don't show, which is easier to notice inside a space. Load more pages when scrolling.
+- [ ] Accept invites to spaces, and browse and join the rooms of a space.
+
 ### Verification
 
 - [ ] The controller-loading timeout can fire right as the controller arrives (around 30 s), showing "failed" over a request that's already in flight. Check `Task.isCancelled` after the timeout's sleep.

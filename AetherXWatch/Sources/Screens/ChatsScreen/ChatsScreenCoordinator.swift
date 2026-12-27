@@ -15,8 +15,8 @@ final class ChatsScreenCoordinator: CoordinatorProtocol {
         viewModel.actionsPublisher
     }
 
-    init(clientProxy: ClientProxyProtocol) {
-        viewModel = ChatsScreenViewModel(clientProxy: clientProxy)
+    init(clientProxy: ClientProxyProtocol, spaceSelection: SpaceSelection) {
+        viewModel = ChatsScreenViewModel(clientProxy: clientProxy, spaceSelection: spaceSelection)
     }
 
     func toPresentable() -> AnyView {
