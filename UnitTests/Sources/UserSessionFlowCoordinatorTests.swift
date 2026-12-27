@@ -126,4 +126,17 @@ struct UserSessionFlowCoordinatorTests {
         #expect(!coordinator.isPresentingVerification)
         #expect(context?.viewState.step == .intro)
     }
+
+    @Test
+    func selectingASpaceGoesBackToTheChats() {
+        let setup = Setup()
+        let coordinator = UserSessionFlowCoordinator(clientProxy: setup.clientProxy, locationServices: setup.locationServices, voiceMessageServices: setup.voiceMessageServices, defaults: setup.defaults.defaults)
+        coordinator.start()
+        #expect(coordinator.page == .chats)
+        coordinator.page = .spaces
+
+        coordinator.spacesScreen.send(viewAction: .selectSpace("!a:x"))
+
+        #expect(coordinator.page == .chats)
+    }
 }

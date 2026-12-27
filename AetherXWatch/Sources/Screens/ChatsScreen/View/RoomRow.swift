@@ -30,9 +30,7 @@ struct RoomRow: View {
                         .lineLimit(1)
                     Spacer(minLength: 4)
                     if room.hasUnread {
-                        Circle()
-                            .fill(room.hasUnreadMentions ? Color.compound.iconCriticalPrimary : Color.compound.iconAccentPrimary)
-                            .frame(width: 8, height: 8)
+                        UnreadDot(isMention: room.hasUnreadMentions)
                     }
                 }
             }

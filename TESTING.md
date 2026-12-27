@@ -29,7 +29,7 @@ Date: 2026-09-26 · Watch: Apple Watch Series 9 (arm64), watchOS __ · SDK fork:
 | 1 | Server screen shows `matrix.org`; Continue shows **Sign in with password** only (matrix.org has no QR sign-in). | | |
 | 2 | Password sign-in works; a wrong password shows 'Wrong username or password.' and keeps the username. | | |
 | 3 | Verify: Start, then accept in any Element client on another device. The 7 emojis match on both devices, They match gives Verified, and older encrypted DM history decrypts. Also: Not now opens chats, and Settings shows *Verify this watch* until verified. | | |
-| 4 | Chats list shows DMs + groups with previews and unread dots; no spaces | | |
+| 4 | Chats list shows DMs + groups with previews and unread dots; spaces aren't listed as chats | | |
 | 5 | Encrypted DM history decrypts; scrolling up loads older messages | | |
 | 6 | Dictated reply sent with the phone off arrives on another client | | |
 | 7 | Reaction and reply-to-message work | | |
@@ -82,6 +82,17 @@ Microphone permission: the first recording asks for it. If it was declined, turn
 | P2 | In a group, each sender's picture shows next to their name; scrolling back and forth doesn't flash initials. | | |
 | P3 | Settings shows your own picture. | | |
 | P4 | Change or remove a picture on another client: the watch follows (your own: reopen Settings). | | |
+
+## Spaces
+
+| # | Check | Result | Notes |
+|---|---|---|---|
+| S1 | Swipe right on the chats list: **All Spaces**, then your top-level spaces with their pictures. Swipe left: back to the chats. | | |
+| S2 | Tap a space: the chats slide back in with the space's name as the title, and show only its chats, including those in its sub-spaces. **All Spaces** brings every chat back. | | |
+| S3 | With a space selected, quit and reopen the app: the same space shows, without every chat flashing first. Repeat with no connection. | | |
+| S4 | Unread messages in a space's chat put a dot on the space, red for a mention; reading them clears it. | | |
+| S5 | Leave the selected space from another client: every chat shows again. | | |
+| S6 | Open a chat and swipe back from the left edge: it returns to the chats, not to Spaces. | | |
 
 ## Transport audit
 

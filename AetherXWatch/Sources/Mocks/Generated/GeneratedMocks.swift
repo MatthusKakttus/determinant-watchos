@@ -509,6 +509,11 @@ nonisolated class ClientProxyMock: ClientProxyProtocol, @unchecked Sendable {
         set(value) { underlyingRoomSummaryProvider = value }
     }
     nonisolated(unsafe) var underlyingRoomSummaryProvider: RoomSummaryProviderProtocol!
+    var spaceSummaryProvider: SpaceSummaryProviderProtocol {
+        get { return underlyingSpaceSummaryProvider }
+        set(value) { underlyingSpaceSummaryProvider = value }
+    }
+    nonisolated(unsafe) var underlyingSpaceSummaryProvider: SpaceSummaryProviderProtocol!
     var ownBeaconInfoPublisher: AnyPublisher<OwnBeaconInfo, Never> {
         get { return underlyingOwnBeaconInfoPublisher }
         set(value) { underlyingOwnBeaconInfoPublisher = value }
@@ -1568,6 +1573,31 @@ nonisolated class SessionVerificationControllerProxyMock: SessionVerificationCon
         } else {
             return cancelVerificationReturnValue
         }
+    }
+}
+nonisolated class SpaceSummaryProviderMock: SpaceSummaryProviderProtocol, @unchecked Sendable {
+    var spacesPublisher: AnyPublisher<[SpaceSummary], Never> {
+        get { return underlyingSpacesPublisher }
+        set(value) { underlyingSpacesPublisher = value }
+    }
+    nonisolated(unsafe) var underlyingSpacesPublisher: AnyPublisher<[SpaceSummary], Never>!
+
+    //MARK: - start
+
+    private let startCallsCountLock = NSLock()
+    private nonisolated(unsafe) var startUnderlyingCallsCount = 0
+    var startCallsCount: Int {
+        get { startCallsCountLock.withLock { startUnderlyingCallsCount } }
+        set { startCallsCountLock.withLock { startUnderlyingCallsCount = newValue } }
+    }
+    var startCalled: Bool {
+        return startCallsCount > 0
+    }
+    nonisolated(unsafe) var startClosure: (() async -> Void)?
+
+    @concurrent func start() async {
+        startCallsCountLock.withLock { startUnderlyingCallsCount += 1 }
+        await startClosure?()
     }
 }
 nonisolated class TimelineProxyMock: TimelineProxyProtocol, @unchecked Sendable {

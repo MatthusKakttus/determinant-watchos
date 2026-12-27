@@ -17,7 +17,8 @@ I invite you to read the original Aether X readme to find more about the origin 
 
 - **Sign in:** pick a server (matrix.org by default), then sign in with a password, or with a QR code from Element X on a server that supports QR login.
 - **Verify the watch:** compare emojis with another device, so encrypted history decrypts.
-- **Chats:** direct messages and groups, with previews and unread markers. No Spaces.
+- **Chats:** direct messages and groups, with previews and unread markers.
+- **Spaces:** swipe right from the chats to show only one space's chats. The choice is kept across restarts.
 - **Profile pictures:** in the chats list, next to senders in groups, and your own in Settings. 
 	- $\color{blue}{\text{[NEW] :}}$  [abfd378](https://github.com/MatthusKakttus/determinant-watchos/commit/abfd3783d2a0bce8a255fbc9f3d509db552afe23) - Profile picture not appearing fix 
 - **Messages:**

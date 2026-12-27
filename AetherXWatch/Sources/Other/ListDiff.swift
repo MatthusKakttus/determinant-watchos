@@ -7,7 +7,7 @@
 
 import MatrixRustSDK
 
-/// A platform-neutral form of the SDK's vector diffs (`RoomListEntriesUpdate`, `TimelineDiff`, `LiveLocationShareUpdate`).
+/// A platform-neutral form of the SDK's vector diffs (`RoomListEntriesUpdate`, `TimelineDiff`, `LiveLocationShareUpdate`, `SpaceFilterUpdate`).
 enum ListDiff<Element> {
     case append([Element])
     case clear
@@ -68,6 +68,24 @@ extension ListDiff {
         case .remove(let index): self = .remove(index: Int(index))
         case .truncate(let length): self = .truncate(length: Int(length))
         case .reset(let values): self = .reset(values.map(transform))
+        }
+    }
+}
+
+extension ListDiff where Element == SpaceFilter {
+    init(_ update: SpaceFilterUpdate) {
+        switch update {
+        case .append(let values): self = .append(values)
+        case .clear: self = .clear
+        case .pushFront(let value): self = .pushFront(value)
+        case .pushBack(let value): self = .pushBack(value)
+        case .popFront: self = .popFront
+        case .popBack: self = .popBack
+        case .insert(let index, let value): self = .insert(index: Int(index), value: value)
+        case .set(let index, let value): self = .set(index: Int(index), value: value)
+        case .remove(let index): self = .remove(index: Int(index))
+        case .truncate(let length): self = .truncate(length: Int(length))
+        case .reset(let values): self = .reset(values)
         }
     }
 }

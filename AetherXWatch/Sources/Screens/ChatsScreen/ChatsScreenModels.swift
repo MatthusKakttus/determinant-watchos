@@ -12,6 +12,8 @@ enum ChatsScreenViewModelAction {
 
 struct ChatsScreenViewState: BindableState {
     var rooms: [RoomSummary] = []
+    /// The space the chats are from, `nil` when showing all of them.
+    var space: SpaceSummary?
     var syncState: SyncState = .idle
     var isLoading = true
 }

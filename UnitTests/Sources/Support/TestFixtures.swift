@@ -13,6 +13,10 @@ import MatrixRustSDK
 /// A `ClientProxyMock` wired to publisher fixtures, shared by the chats and settings screen tests.
 struct Setup {
     let rooms = CurrentValueSubject<[RoomSummary], Never>([])
+    /// Publishes nothing until a test sends the loaded spaces.
+    let spaces = PassthroughSubject<[SpaceSummary], Never>()
+    let defaults = TemporaryDefaults()
+    let spaceSelection: SpaceSelection
     let syncState = CurrentValueSubject<SyncState, Never>(.running)
     let verification = CurrentValueSubject<SessionVerification, Never>(.verified)
     let actions = PassthroughSubject<ClientProxyAction, Never>()
@@ -37,6 +41,10 @@ struct Setup {
         let provider = RoomSummaryProviderMock()
         provider.roomsPublisher = rooms.eraseToAnyPublisher()
         clientProxy.roomSummaryProvider = provider
+        let spaceProvider = SpaceSummaryProviderMock()
+        spaceProvider.spacesPublisher = spaces.eraseToAnyPublisher()
+        clientProxy.spaceSummaryProvider = spaceProvider
+        spaceSelection = SpaceSelection(userID: "@me:example.org", defaults: defaults.defaults)
         clientProxy.syncStatePublisher = syncState.eraseToAnyPublisher()
         clientProxy.verificationStatePublisher = verification.eraseToAnyPublisher()
         clientProxy.actionsPublisher = actions.eraseToAnyPublisher()
@@ -50,6 +58,21 @@ struct Setup {
         liveLocationService.statePublisher = liveLocationState.eraseToAnyPublisher()
         voiceMessagePlayer.state = .idle
         voiceMessagePlayer.statePublisher = Just(.idle).eraseToAnyPublisher()
+    }
+}
+
+/// An empty defaults suite, deleted once the test releases it.
+final class TemporaryDefaults {
+    let defaults: UserDefaults
+    private let suiteName = UUID().uuidString
+
+    init() {
+        guard let defaults = UserDefaults(suiteName: suiteName) else { preconditionFailure("Invalid suite name") }
+        self.defaults = defaults
+    }
+
+    deinit {
+        UserDefaults.standard.removePersistentDomain(forName: suiteName)
     }
 }
 
@@ -73,9 +96,15 @@ extension SessionVerificationControllerProxyMock {
 }
 
 extension RoomSummary {
-    static func fixture(id: String, name: String, isDirect: Bool = true, unreadCount: Int = 0) -> RoomSummary {
+    static func fixture(id: String, name: String, isDirect: Bool = true, unreadCount: Int = 0, hasUnreadMentions: Bool = false) -> RoomSummary {
         RoomSummary(id: id, name: name, avatarURL: nil, isDirect: isDirect, lastMessage: "Hello", lastMessageDate: .now,
-                    unreadCount: unreadCount, hasUnreadMentions: false, isMarkedUnread: false)
+                    unreadCount: unreadCount, hasUnreadMentions: hasUnreadMentions, isMarkedUnread: false)
+    }
+}
+
+extension SpaceSummary {
+    static func fixture(id: String, name: String = "Space", roomIDs: Set<String> = []) -> SpaceSummary {
+        SpaceSummary(id: id, name: name, avatarURL: nil, roomIDs: roomIDs)
     }
 }
 

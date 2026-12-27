@@ -106,6 +106,10 @@ nonisolated extension SDKListener: BeaconInfoListener where T == BeaconInfoUpdat
     func onUpdate(update: BeaconInfoUpdate) { onUpdateClosure(update) }
 }
 
+nonisolated extension SDKListener: SpaceServiceSpaceFiltersListener where T == [SpaceFilterUpdate] {
+    func onUpdate(filterUpdates: [SpaceFilterUpdate]) { onUpdateClosure(filterUpdates) }
+}
+
 nonisolated extension SDKListener {
     /// Delivers a value to the listener's closure (for wrappers that aren't SDK listener protocols).
     func forward(_ value: T) { onUpdateClosure(value) }

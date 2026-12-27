@@ -18,14 +18,16 @@ struct ChatsScreen: View {
             if context.viewState.isLoading {
                 ProgressView()
             } else if context.viewState.rooms.isEmpty {
-                Text(WatchStrings.noChats).foregroundStyle(Color.compound.textSecondary)
+                Text(context.viewState.space == nil ? WatchStrings.noChats : WatchStrings.noChatsInSpace).foregroundStyle(Color.compound.textSecondary)
             } else {
                 ForEach(context.viewState.rooms) { room in
                     Button { context.send(viewAction: .selectRoom(room.id)) } label: { RoomRow(room: room) }
                 }
             }
         }
-        .navigationTitle(WatchStrings.chats)
+        // A new list for each space, so it starts from the top.
+        .id(context.viewState.space?.id)
+        .navigationTitle(context.viewState.space?.name ?? WatchStrings.chats)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button { context.send(viewAction: .openSettings) } label: { Image(compound: \.settings) }
@@ -53,6 +55,8 @@ struct ChatsScreen_Previews: PreviewProvider {
                     lastMessageDate: .now.addingTimeInterval(-3600), unreadCount: 1, hasUnreadMentions: true, isMarkedUnread: false)
     ]
 
+    static let space = SpaceSummary(id: "space", name: "Climbing", avatarURL: nil, roomIDs: ["2"])
+
     static var previews: some View {
         NavigationStack { ChatsScreen(context: makeViewModel(rooms: rooms, syncState: .running).context) }
             .previewDisplayName("Rooms")
@@ -62,15 +66,20 @@ struct ChatsScreen_Previews: PreviewProvider {
             .previewDisplayName("Connecting")
         NavigationStack { ChatsScreen(context: makeViewModel(rooms: [], syncState: .running).context) }
             .previewDisplayName("Empty")
+        NavigationStack { ChatsScreen(context: makeViewModel(rooms: [rooms[1]], syncState: .running, space: space).context) }
+            .previewDisplayName("Space")
+        NavigationStack { ChatsScreen(context: makeViewModel(rooms: [], syncState: .running, space: space).context) }
+            .previewDisplayName("Empty space")
         NavigationStack { ChatsScreen(context: makeViewModel(rooms: nil, syncState: .running).context) }
             .previewDisplayName("Loading")
     }
 
-    static func makeViewModel(rooms: [RoomSummary]?, syncState: SyncState) -> ChatsScreenViewModel {
-        let viewModel = ChatsScreenViewModel(clientProxy: ClientProxyMock.preview)
+    static func makeViewModel(rooms: [RoomSummary]?, syncState: SyncState, space: SpaceSummary? = nil) -> ChatsScreenViewModel {
+        let viewModel = ChatsScreenViewModel(clientProxy: ClientProxyMock.preview, spaceSelection: SpaceSelection(userID: "preview"))
         viewModel.state.rooms = rooms ?? []
         viewModel.state.isLoading = rooms == nil
         viewModel.state.syncState = syncState
+        viewModel.state.space = space
         return viewModel
     }
 }
