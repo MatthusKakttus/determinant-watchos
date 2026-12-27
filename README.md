@@ -1,62 +1,25 @@
+
 # Determinant watchOS
 
 <p align="center">
   <img src="Watch%20App%20Icon/Asset%20catalog/AppIcon.appiconset/AppIcon-watchOS-1024.png" alt="Determinant app icon" width="160">
 </p>
 
-A standalone Apple Watch client for [Matrix](https://matrix.org), built on the same [matrix-rust-sdk](https://github.com/matrix-org/matrix-rust-sdk) as [Element X iOS](https://github.com/element-hq/element-x-ios). It signs in, syncs, sends and receives on its own. Your iPhone doesn't need to be nearby.
+A standalone Apple Watch client for [Matrix](https://matrix.org), built on the same [matrix-rust-sdk](https://github.com/matrix-org/matrix-rust-sdk) as [Element X iOS](https://github.com/element-hq/element-x-ios). It signs in, syncs, sends and receives on its own with encryption support. Your iPhone doesn't need to be nearby. It isn't affiliated with or supported by neither Element nor Matrix.
 
-**Status:** an early personal project (v0.4.0), sideloaded onto the author's Apple Watch. It isn't affiliated with or supported by Element.
+**Status:** Early working project, it is a fork of [Aether X watchOS](https://github.com/calini/aether-x-watchos) by Calini, with a few fixes and features I wanted to have on my personnal watch.
 
-**The name:** Determinant is a fork of [Aether X watchOS](https://github.com/calini/aether-x-watchos) by Calin Ilie, which was itself called Element X watchOS until v0.3.0.
+**Name:** [Determinant (Wikipedia)](https://en.wikipedia.org/wiki/Determinant)
 
-**The colour:** Determinant blue, `#2a7cf4`. It replaces Element's green as the accent; green is kept only where it means success.
-
-## How we got here
-
-### Starting from Element X iOS
-
-This isn't a from-scratch client. It is a new watchOS app that borrows as much of Element X iOS as a watch can use:
-
-- **The same Rust core:** matrix-rust-sdk through its Swift bindings (`matrix-sdk-ffi`). It covers end-to-end encryption, sliding sync, the timeline, the send queue, media, QR login and live location.
-- **The same app architecture:** MVVM-C screens (view, view model, coordinator), flow coordinators, `StateStoreViewModelV2`, Sourcery-generated mocks and Swift Testing.
-- **The same design language:** Compound colour and icon tokens, with Determinant's blue as the accent.
-- **Ported code:** services and helpers copied from element-x-ios and adapted, with each one and its changes listed in [SHARED_FROM_IOS.md](SHARED_FROM_IOS.md). The screens are rebuilt for the watch: small, glanceable, Liquid Glass buttons, and Digital Crown support.
-
-### What we swapped out, and why
-
-A watch has different rules from a phone, so a few pieces had to be replaced:
-
-| On Element X iOS | On the watch | Why |
-|---|---|---|
-| The SDK's own networking (reqwest, raw sockets) | A pluggable `HttpTransport` in the SDK, implemented with `URLSession` in the app | watchOS doesn't let apps open their own sockets outside audio or CallKit contexts ([TN3135](https://developer.apple.com/documentation/technotes/tn3135-low-level-networking-on-watchos)). Every request, including OAuth and QR-login rendezvous, goes through `URLSession`. |
-| Prebuilt `MatrixRustSDK` package | The SDK fork [calini/matrix-rust-sdk](https://github.com/calini/matrix-rust-sdk), built locally for watchOS | The transport lives in the fork until it can go upstream (see below). |
-| MapLibre maps | MapKit (`MKMapSnapshotter` previews, SwiftUI `Map`) | Built into watchOS, no extra dependency. |
-| SwiftOGG + prebuilt libopus/libogg for voice messages | Apple's own Opus codec (`AVAudioConverter`) + a small Swift Ogg writer and reader | The prebuilt libraries exist only for iOS and macOS. The watch has an Opus codec, so only the Ogg file format was missing. Messages stay Ogg Opus, which Element X plays. |
-| compound-ios (UIKit components, light and dark palettes) | Compound design tokens only, with the dark values as defaults | watchOS asset catalogs ignore the dark appearance, so the light colours showed up instead. [`Tools/make-compound-colors-dark.py`](Tools/make-compound-colors-dark.py) fixes that. The accent is Determinant's blue (#2A7CF4) instead of Element's green, via [`Tools/make-compound-accent-determinant.py`](Tools/make-compound-accent-determinant.py). |
-| Sentry crash reporting | Compiled in but never started (or left out on the arm64_32 build) | It would open its own connections. |
-
-### The SDK fork, and a side-step for older watches
-
-The SDK changes live on two branches of the fork:
-
-- **`watchos-http-transport`** (recommended). The smallest possible change: the opt-in HTTP transport, with no watch-specific hacks. Nothing changes for other platforms unless a transport is set. It builds for **64-bit (arm64) watches: Series 9 and later, and Ultra 2 and later**. It is also the starting point for a possible upstream contribution. Note that matrix-rust-sdk's [AI policy](https://github.com/matrix-org/matrix-rust-sdk/blob/main/CONTRIBUTING.md#ai-policy) means an upstream PR has to be written by a person; see [TODOS_WATCHOS.md](TODOS_WATCHOS.md).
-- **`watchos-http-transport-arm64_32`** (a side-step). The same branch plus two fork-only commits, so the app also installs on **older watches that use the 32-bit-pointer `arm64_32` architecture: Apple Watch SE (2nd generation) and Series 6–8**:
-  - a patched `constant_time_eq` crate, whose NEON code doesn't build for `arm64_32`;
-  - an `xtask` option that leaves Sentry out of the build.
-
-  This repo's `Tools/watchos-arm64_32.toolchain.cmake` also works around an `aws-lc-sys` build issue on that architecture. Supporting arm64 watches only would drop all of this.
-
-`Tools/build-sdk.sh` works out which branch it is building and writes `Packages/MatrixRustSDK/SDKBuild.xcconfig`, so the app automatically builds for the right architectures.
+I invite you to read the original Aether X readme to find more about the origin of this project.
 
 ## What it can do
-
-A deliberately small feature set, chosen for a wrist:
 
 - **Sign in:** pick a server (matrix.org by default), then sign in with a password, or with a QR code from Element X on a server that supports QR login.
 - **Verify the watch:** compare emojis with another device, so encrypted history decrypts.
 - **Chats:** direct messages and groups, with previews and unread markers. No Spaces.
-- **Profile pictures:** in the chats list, next to senders in groups, and your own in Settings.
+- **Profile pictures:** in the chats list, next to senders in groups, and your own in Settings. 
+	- $\color{blue}{\text{[NEW] :}}$  [abfd378](https://github.com/MatthusKakttus/determinant-watchos/commit/abfd3783d2a0bce8a255fbc9f3d509db552afe23) - Profile picture not appearing fix 
 - **Messages:**
   - read and send (dictation, the watch keyboard or the iPhone keyboard), reply and react;
   - pick quick reactions or any emoji;
@@ -99,7 +62,7 @@ Syncing some state with the iPhone app, such as notification settings.
 
 ## Building
 
-1. Clone the SDK fork next to this repo, or set `MATRIX_RUST_SDK_PATH`:
+1. Clone Calini's SDK fork next to this repo, or set `MATRIX_RUST_SDK_PATH`:
    ```bash
    git clone -b watchos-http-transport https://github.com/calini/matrix-rust-sdk ../matrix-rust-sdk
    ```
@@ -120,4 +83,4 @@ Syncing some state with the iPhone app, such as notification settings.
 
 ## Licence
 
-AGPL-3.0; see [LICENSE](LICENSE). This project's own code is © Calin Ilie, under `AGPL-3.0-only`. Code ported from Element X iOS (listed in [SHARED_FROM_IOS.md](SHARED_FROM_IOS.md)) keeps its original Element / New Vector copyright and `AGPL-3.0-only OR LicenseRef-Element-Commercial` headers.
+AGPL-3.0; see [LICENSE](LICENSE). The code imported from Aether X is © Calin Ilie, under `AGPL-3.0-only`. Code ported from Element X iOS (listed in [SHARED_FROM_IOS.md](SHARED_FROM_IOS.md)) keeps its original Element / New Vector copyright and `AGPL-3.0-only OR LicenseRef-Element-Commercial` headers.
