@@ -2,7 +2,7 @@
 
 > Standalone watchOS Matrix client derived from element-x-ios. Spec: `docs/superpowers/specs/`. Plans: `docs/superpowers/plans/`.
 
-> This repo is **Determinant**, a fork of Aether X. Folders, target and module keep the name `AetherXWatch` so commits move between the two repos. The app's identity lives in `Config/Branding.xcconfig`. Read `docs/contributing-upstream.md` before working on anything meant for Aether X.
+> This repo is **Determinant**, a fork of Aether X. Folders, target and module keep the name `AetherXWatch` so commits move between the two repos. The app's identity lives in `Config/Branding.xcconfig`. For new fixes and features read `docs/contributing-upstream.md` before working.
 
 ## Build
 
