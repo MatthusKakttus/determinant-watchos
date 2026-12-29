@@ -27,6 +27,12 @@ struct RoomSummaryPreviewTests {
     }
 
     @Test
+    func groupMessagesHaveNoPrefixUntilTheSenderIsKnown() {
+        let latestEvent = LatestEventValue.remote(timestamp: 0, sender: "@bob:example.org", isOwn: false, profile: .unavailable, content: textContent("Hi!"))
+        #expect(RoomSummaryPreview.text(for: latestEvent, isDirect: false) == "Hi!")
+    }
+
+    @Test
     func ownMessagesArePrefixedWithYou() {
         #expect(RoomSummaryPreview.text(for: remoteLatestEvent(textContent("Hi!"), isOwn: true), isDirect: true) == "You: Hi!")
     }

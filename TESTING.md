@@ -74,6 +74,19 @@ Microphone permission: the first recording asks for it. If it was declined, turn
 | V14 | Tap ✕ while recording: the sheet closes and nothing is sent (and no recording is left playing or recording). | | |
 | V15 | Long-press a playing voice message: note whether playback stops when the actions open. | | |
 
+## Beeper
+
+Needs a Beeper account with a password (set one with **Forgot password** in Element Web on `matrix.beeper.com`) and a chat bridged through Beeper Cloud.
+
+| # | Check | Result | Notes |
+|---|---|---|---|
+| B1 | Sign in to `beeper.com` with a password: the bridged chats appear with names and previews. | | |
+| B2 | Open a big bridged group: senders show names, not IDs, within a few seconds. | | |
+| B3 | Send a message in a bridged chat: it arrives on the other network. | | |
+| B4 | Wrist down, receive messages, wrist up: caught up within seconds. | | |
+| B5 | Turn off the network, then turn it back on: the offline banner appears, then goes away within about a minute. | | |
+| B6 | Peak memory during the first sync, and battery over an hour of use (note start and end %). | | |
+
 ## Transport audit
 
 - [ ] Console (Xcode → Devices → Open Console, filter `io.ilie.aetherx.watch`) shows no `127.0.0.1:9` / proxy connection errors during the session.

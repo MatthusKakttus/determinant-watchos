@@ -14,6 +14,8 @@ import MatrixRustSDK
 final class ClientProxy: ClientProxyProtocol {
     private let client: Client
     private let syncService: SyncService
+    /// Replaces `syncService`'s syncing on homeservers that need it; the room list still comes from `syncService`.
+    private let classicSyncService: ClassicSyncService?
     private let syncStateSubject = CurrentValueSubject<SyncState, Never>(.idle)
     private let verificationStateSubject = CurrentValueSubject<SessionVerification, Never>(.unknown)
     private let actionsSubject = PassthroughSubject<ClientProxyAction, Never>()
@@ -48,14 +50,24 @@ final class ClientProxy: ClientProxyProtocol {
     private init(client: Client, syncService: SyncService) throws {
         self.client = client
         self.syncService = syncService
+        classicSyncService = ClassicSyncService.isNeeded(forHomeserver: client.homeserver()) ? ClassicSyncService(client: client) : nil
         userID = try client.userId()
         deviceID = try? client.deviceId()
         roomSummaryProvider = RoomSummaryProvider(roomListService: syncService.roomListService())
 
-        syncStateHandle = syncService.state(listener: SDKListener<SyncServiceState>.onMainActor { [weak self] state in
-            MXLog.info("Sync state: \(state)")
-            self?.syncStateSubject.send(SyncState(state))
-        })
+        if let classicSyncService {
+            classicSyncService.statePublisher
+                .sink { [weak self] state in
+                    MXLog.info("Classic sync state: \(state)")
+                    self?.syncStateSubject.send(state)
+                }
+                .store(in: &cancellables)
+        } else {
+            syncStateHandle = syncService.state(listener: SDKListener<SyncServiceState>.onMainActor { [weak self] state in
+                MXLog.info("Sync state: \(state)")
+                self?.syncStateSubject.send(SyncState(state))
+            })
+        }
 
         let encryption = client.encryption()
         verificationStateSubject.send(SessionVerification(encryption.verificationState()))
@@ -99,14 +111,22 @@ final class ClientProxy: ClientProxyProtocol {
 
     func startSync() async {
         MXLog.info("Starting sync")
-        await syncService.start()
+        if let classicSyncService {
+            classicSyncService.start()
+        } else {
+            await syncService.start()
+        }
         // Normally already started with the session; retries a start that failed then.
         await roomSummaryProvider.start()
     }
 
     func stopSync() async {
         MXLog.info("Stopping sync")
-        await syncService.stop()
+        if let classicSyncService {
+            classicSyncService.stop()
+        } else {
+            await syncService.stop()
+        }
     }
 
     func loadDisplayName() async -> String? {
@@ -135,10 +155,16 @@ final class ClientProxy: ClientProxyProtocol {
     func timelineProxy(for roomID: String) async -> TimelineProxyProtocol? {
         do {
             let roomListService = syncService.roomListService()
-            // Subscribing gives the room full sliding-sync state while it's open.
-            try await roomListService.setRoomSubscriptions(roomIds: [roomID])
+            if classicSyncService == nil {
+                // Subscribing gives the room full sliding-sync state while it's open.
+                try await roomListService.setRoomSubscriptions(roomIds: [roomID])
+            }
             let room = try roomListService.room(roomId: roomID)
             let timeline = try await room.timeline()
+            if classicSyncService != nil {
+                // `ClassicSyncTrimmer` left most members out; a no-op once they've been fetched.
+                Task { await timeline.fetchMembers() }
+            }
             return TimelineProxy(timeline: timeline, ownUserID: userID) {
                 room.enableSendQueue(enable: true)
             }
@@ -161,7 +187,7 @@ final class ClientProxy: ClientProxyProtocol {
     }
 
     func logout() async {
-        await syncService.stop()
+        await stopSync()
         do {
             try await client.logout()
         } catch {

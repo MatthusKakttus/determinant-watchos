@@ -32,7 +32,7 @@ nonisolated extension SDKListener where T: Sendable {
     /// consuming it) ends when the listener is released.
     /// - Parameter onUpdate: A closure that will be called on the main actor whenever a new value is available.
     static func onMainActor(_ onUpdate: @escaping @MainActor (T) -> Void) -> SDKListener<T> {
-        let (stream, continuation) = AsyncStream<T>.makeStream()
+        let (stream, listener) = makeStream()
 
         Task { @MainActor in
             for await value in stream {
@@ -40,14 +40,22 @@ nonisolated extension SDKListener where T: Sendable {
             }
         }
 
+        return listener
+    }
+
+    /// Creates a new listener along with a stream of its updates, which ends when the listener is released.
+    static func makeStream() -> (stream: AsyncStream<T>, listener: SDKListener<T>) {
+        let (stream, continuation) = AsyncStream<T>.makeStream()
+
         // The wrapper is owned by the listener's closure, so when the SDK releases the listener
         // (its subscription handle being dropped) the wrapper deinits and finishes the stream,
-        // ending the consumer task above. Deiniting the continuation alone does *not* terminate
+        // ending any task consuming it. Deiniting the continuation alone does *not* terminate
         // the stream (see SE-0406), which would otherwise leak the task.
         let continuationWrapper = StreamContinuationWrapper(continuation)
-        return SDKListener { value in
+        let listener = SDKListener { value in
             continuationWrapper.continuation.yield(value)
         }
+        return (stream, listener)
     }
 }
 
@@ -65,6 +73,10 @@ private final nonisolated class StreamContinuationWrapper<Element: Sendable>: Se
 }
 
 // MARK: - Conformances used by the watch
+
+nonisolated extension SDKListener: SyncListenerV2 where T == SyncResponseV2 {
+    func onUpdate(response: SyncResponseV2) { onUpdateClosure(response) }
+}
 
 nonisolated extension SDKListener: SyncServiceStateObserver where T == SyncServiceState {
     func onUpdate(state: SyncServiceState) { onUpdateClosure(state) }
