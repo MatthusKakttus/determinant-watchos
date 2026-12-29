@@ -32,8 +32,11 @@ enum RoomSummaryPreview {
             return "\(WatchStrings.you): \(body)"
         } else if isDirect {
             return body
-        } else {
+        } else if case .ready = senderProfile {
             return "\(displayName(from: senderProfile) ?? sender): \(body)"
+        } else {
+            // The sender isn't known yet, and their raw user ID would only take up the row.
+            return body
         }
     }
 

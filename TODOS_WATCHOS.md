@@ -131,6 +131,16 @@ Follow-ups:
 - [ ] A picture that fails to load (e.g. offline) is only retried when its row reappears.
 - [ ] Changing your own picture from the watch (`Client.uploadAvatar`).
 
+### Beeper
+
+Beeper's sliding sync leaves out bridged chats, so its accounts use the older `/sync` (`Services/Sync`). Beeper ignores sync filters, inline and uploaded alike (checked 2026-12-29), so the first response is trimmed on the watch instead.
+
+- [ ] Measure memory and battery on a real watch with hundreds of chats. On the simulator, trimming cut the peak for 700 made-up chats from 109 MB to 28 MB.
+- [ ] A chat whose newest event isn't a message (e.g. someone joining) has no preview, and sorts last, until something new arrives or it's opened: Beeper sends one event per chat in the first sync.
+- [ ] Only the first response is trimmed. Joining a big group later stores all its members.
+- [ ] The first sync starts over if the watch goes to sleep before it finishes.
+- [ ] Chats on Beeper's on-device connections never reach its servers, so they can't be shown.
+
 ### UI polish
 
 - [ ] The Verify sheet content goes blank while it animates away.

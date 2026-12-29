@@ -17,7 +17,8 @@ struct AetherXWatchApp: App {
 
         let keychainStore = KeychainStore(service: WatchAppSettings.keychainService)
         let sessionStore = SessionStore(keychainStore: keychainStore)
-        let clientFactory = ClientFactory(transport: URLSessionTransport(), sessionDelegate: SessionDelegate(keychainStore: keychainStore))
+        let clientFactory = ClientFactory(transport: ClassicSyncTransport(wrapping: URLSessionTransport()),
+                                          sessionDelegate: SessionDelegate(keychainStore: keychainStore))
         let authenticationService = AuthenticationService(clientFactory: clientFactory, sessionStore: sessionStore)
         _appCoordinator = State(initialValue: AppCoordinator(sessionStore: sessionStore,
                                                               restorer: UserSessionRestorer(sessionStore: sessionStore, clientFactory: clientFactory),
